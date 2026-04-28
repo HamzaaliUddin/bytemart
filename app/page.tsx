@@ -1,65 +1,130 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  getBestSellers,
+  getDeals,
+  getFeaturedProducts,
+} from "@/lib/data/products";
+import { CATEGORIES } from "@/lib/categories";
+import { ProductGrid } from "@/components/product/ProductGrid";
+import { Section } from "@/components/layout/Section";
+import { Button } from "@/components/ui/Button";
+import { ArrowRightIcon } from "@/components/ui/Icon";
 
-export default function Home() {
+export default function HomePage() {
+  const featured = getFeaturedProducts(4);
+  const deals = getDeals(4);
+  const bestSellers = getBestSellers(4);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <Hero />
+      <CategoryStrip />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Section
+          eyebrow="Featured"
+          title="Hand-picked for this week"
+          description="Top performers across every category, curated by our team."
+          ctaLabel="Browse all"
+          ctaHref="/products"
+        >
+          <ProductGrid products={featured} />
+        </Section>
+
+        <Section
+          eyebrow="Top deals"
+          title="Save more on flagship gear"
+          description="Limited-time pricing — when they're gone, they're gone."
+          ctaLabel="See all deals"
+          ctaHref="/products?sort=price-asc"
+        >
+          <ProductGrid products={deals} />
+        </Section>
+
+        <Section
+          eyebrow="Best sellers"
+          title="What everyone's buying"
+          ctaLabel="View all"
+          ctaHref="/products"
+        >
+          <ProductGrid products={bestSellers} />
+        </Section>
+      </div>
+    </>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative overflow-hidden border-b border-zinc-200/60 dark:border-zinc-800/60">
+      <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <div className="bg-radial-glow pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative mx-auto flex max-w-7xl flex-col items-center px-4 pb-20 pt-16 text-center sm:px-6 sm:pt-24 lg:px-8">
+        <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/70 px-3 py-1 text-xs text-zinc-600 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          Spring 2026 lineup is here
+        </span>
+        <h1 className="mt-6 max-w-4xl text-4xl font-semibold tracking-tight text-zinc-900 sm:text-6xl dark:text-white">
+          Computing built for{" "}
+          <span className="bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent">
+            what you create next.
+          </span>
+        </h1>
+        <p className="mt-5 max-w-2xl text-base text-zinc-600 sm:text-lg dark:text-zinc-300">
+          Laptops, desktops, and accessories tuned for performance, color, and battery life.
+          No bloat, no upsell theater — just gear that's good at its job.
+        </p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/products">
+            <Button size="lg">
+              Shop the catalog
+              <ArrowRightIcon width={18} height={18} />
+            </Button>
+          </Link>
+          <Link href="/products?category=gaming">
+            <Button variant="outline" size="lg">
+              Build your battlestation
+            </Button>
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <dl className="mt-14 grid w-full max-w-3xl grid-cols-2 gap-6 text-left sm:grid-cols-4">
+          {[
+            ["Free shipping", "Orders over $250"],
+            ["30-day returns", "No questions asked"],
+            ["2-year warranty", "On all products"],
+            ["Carbon neutral", "Every order"],
+          ].map(([title, sub]) => (
+            <div key={title} className="rounded-2xl border border-zinc-200/60 bg-white/60 p-4 backdrop-blur dark:border-zinc-800/60 dark:bg-zinc-900/40">
+              <dt className="text-sm font-medium text-zinc-900 dark:text-white">{title}</dt>
+              <dd className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{sub}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function CategoryStrip() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+        {CATEGORIES.map((cat) => (
+          <Link
+            key={cat.id}
+            href={`/products?category=${cat.id}`}
+            className="group flex flex-col items-start gap-1 rounded-2xl border border-zinc-200/70 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md dark:border-zinc-800/70 dark:bg-zinc-950 dark:hover:border-zinc-700"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <span className="text-2xl">{cat.icon}</span>
+            <span className="text-sm font-semibold text-zinc-900 dark:text-white">
+              {cat.label}
+            </span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              {cat.description}
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
